@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<title>Docker Practice Mini Service</title>
+		<style>
+			:root {
+				color-scheme: light;
+				--bg: #f4efe6;
+				--panel: rgba(255, 255, 255, 0.78);
+				--panel-border: rgba(40, 36, 30, 0.12);
+				--ink: #1f2933;
+				--muted: #61707f;
+				--accent: #b45309;
+				--accent-strong: #92400e;
+				--shadow: 0 24px 80px rgba(71, 52, 30, 0.14);
+			}
+
+			* { box-sizing: border-box; }
+
+			body {
+				margin: 0;
+				font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+				color: var(--ink);
+				background:
+					radial-gradient(circle at top left, rgba(180, 83, 9, 0.14), transparent 34%),
+					radial-gradient(circle at 85% 10%, rgba(15, 23, 42, 0.08), transparent 28%),
+					linear-gradient(180deg, #fffaf2 0%, var(--bg) 100%);
+				min-height: 100vh;
+			}
+
+			main {
+				max-width: 1040px;
+				margin: 0 auto;
+				padding: 48px 20px 60px;
+			}
+
+			.hero {
+				display: grid;
+				grid-template-columns: 1.2fr 0.8fr;
+				gap: 24px;
+				align-items: stretch;
+			}
+
+			.panel {
+				background: var(--panel);
+				backdrop-filter: blur(16px);
+				border: 1px solid var(--panel-border);
+				border-radius: 24px;
+				box-shadow: var(--shadow);
+			}
+
+			.copy {
+				padding: 36px;
+			}
+
+			h1 {
+				margin: 0 0 12px;
+				font-size: clamp(2.4rem, 6vw, 4.2rem);
+				line-height: 0.98;
+				letter-spacing: -0.05em;
+			}
+
+			.lead {
+				font-size: 1.05rem;
+				line-height: 1.7;
+				color: var(--muted);
+				max-width: 60ch;
+			}
+
+			.badges {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				margin: 24px 0 0;
+			}
+
+			.badge {
+				padding: 8px 12px;
+				border-radius: 999px;
+				background: rgba(180, 83, 9, 0.1);
+				color: var(--accent-strong);
+				font-size: 0.92rem;
+			}
+
+			.sidebar {
+				padding: 28px;
+				display: grid;
+				gap: 16px;
+			}
+
+			.stat {
+				padding: 18px 20px;
+				border-radius: 18px;
+				background: rgba(255, 255, 255, 0.7);
+				border: 1px solid rgba(31, 41, 51, 0.08);
+			}
+
+			.stat strong {
+				display: block;
+				font-size: 2rem;
+				line-height: 1;
+				margin-bottom: 6px;
+			}
+
+			.section-grid {
+				display: grid;
+				grid-template-columns: 360px 1fr;
+				gap: 24px;
+				margin-top: 24px;
+			}
+
+			.form-panel,
+			.list-panel {
+				padding: 24px;
+			}
+
+			label {
+				display: block;
+				font-weight: 700;
+				margin-bottom: 10px;
+			}
+
+			textarea {
+				width: 100%;
+				min-height: 140px;
+				resize: vertical;
+				border-radius: 18px;
+				border: 1px solid rgba(31, 41, 51, 0.14);
+				padding: 16px;
+				font: inherit;
+				background: rgba(255, 255, 255, 0.88);
+				color: var(--ink);
+			}
+
+			button {
+				appearance: none;
+				border: none;
+				border-radius: 999px;
+				padding: 12px 18px;
+				font: inherit;
+				font-weight: 700;
+				cursor: pointer;
+				transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+			}
+
+			button:hover { transform: translateY(-1px); }
+			button:disabled { opacity: 0.55; cursor: progress; transform: none; }
+
+			.primary {
+				background: linear-gradient(135deg, var(--accent), #ea580c);
+				color: white;
+				box-shadow: 0 14px 26px rgba(180, 83, 9, 0.22);
+			}
+
+			.secondary {
+				background: rgba(31, 41, 51, 0.08);
+				color: var(--ink);
+			}
+
+			.actions {
+				display: flex;
+				gap: 12px;
+				margin-top: 14px;
+				flex-wrap: wrap;
+			}
+
+			.status {
+				min-height: 24px;
+				margin-top: 14px;
+				color: var(--muted);
+			}
+
+			.entries {
+				display: grid;
+				gap: 14px;
+			}
+
+			.entry {
+				display: grid;
+				grid-template-columns: 1fr auto;
+				gap: 12px;
+				padding: 16px 18px;
+				border-radius: 18px;
+				background: rgba(255, 255, 255, 0.86);
+				border: 1px solid rgba(31, 41, 51, 0.08);
+			}
+
+			.entry p {
+				margin: 0 0 8px;
+				white-space: pre-wrap;
+				word-break: break-word;
+			}
+
+			.entry small {
+				color: var(--muted);
+			}
+
+			.entry button {
+				align-self: start;
+				padding: 8px 12px;
+				background: rgba(185, 28, 28, 0.12);
+				color: #991b1b;
+			}
+
+			.empty {
+				padding: 22px;
+				border-radius: 18px;
+				background: rgba(255, 255, 255, 0.68);
+				border: 1px dashed rgba(31, 41, 51, 0.14);
+				color: var(--muted);
+			}
+
+			footer {
+				max-width: 1040px;
+				margin: 0 auto;
+				padding: 0 20px 40px;
+				color: var(--muted);
+			}
+
+			@media (max-width: 860px) {
+				.hero,
+				.section-grid {
+					grid-template-columns: 1fr;
+				}
+
+				.copy,
+				.sidebar,
+				.form-panel,
+				.list-panel {
+					padding: 22px;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<section class="hero">
+				<div class="panel copy">
+					<p class="badge">Simple web microservice</p>
+					<h1>Mini Guestbook</h1>
+					<p class="lead">This is a simple interactive web microservice. You can add or delete messages and data is written to a JSON file outside the container so it persists across restarts.</p>
+					<div class="badges">
+						<span class="badge">Flask API</span>
+						<span class="badge">Persistent JSON</span>
+						<span class="badge">Docker friendly</span>
+					</div>
+				</div>
+				<div class="panel sidebar">
+					<div class="stat">
+						<strong id="entryCount">0</strong>
+						<span>Current entries</span>
+					</div>
+					<div class="stat">
+						<strong>5000</strong>
+						<span>Default service port</span>
+					</div>
+					<div class="stat">
+						<strong>/data</strong>
+						<span>Persistent volume</span>
+					</div>
+				</div>
+			</section>
+
+			<section class="section-grid">
+				<div class="panel form-panel">
+					<form id="entryForm">
+						<label for="message">Write a message</label>
+							<textarea id="message" name="message" maxlength="200" placeholder="e.g.: Got the server running today!"></textarea>
+						<div class="actions">
+							<button class="primary" type="submit">Add Entry</button>
+							<button class="secondary" id="clearButton" type="button">Clear All</button>
+						</div>
+						<div id="status" class="status" aria-live="polite"></div>
+					</form>
+				</div>
+
+				<div class="panel list-panel">
+					<label>Entries</label>
+					<div id="entries" class="entries"></div>
+				</div>
+			</section>
+		</main>
+
+		<footer>Data is stored in <strong>/data/entries.json</strong> inside the container; mount a volume to persist across restarts.</footer>
+
+		<script>
+			const entryForm = document.getElementById('entryForm');
+			const messageInput = document.getElementById('message');
+			const entriesNode = document.getElementById('entries');
+			const entryCountNode = document.getElementById('entryCount');
+			const statusNode = document.getElementById('status');
+			const clearButton = document.getElementById('clearButton');
+
+			function setStatus(message) {
+				statusNode.textContent = message;
+			}
+
+			function formatDate(isoString) {
+				return new Date(isoString).toLocaleString('en-US', {
+					dateStyle: 'medium',
+					timeStyle: 'short',
+				});
+			}
+
+			function escapeHtml(value) {
+				return value
+					.replaceAll('&', '&amp;')
+					.replaceAll('<', '&lt;')
+					.replaceAll('>', '&gt;')
+					.replaceAll('"', '&quot;')
+					.replaceAll("'", '&#39;');
+			}
+
+			function renderEntries(entries) {
+				entryCountNode.textContent = entries.length;
+				    if (!entries.length) {
+					    entriesNode.innerHTML = '<div class="empty">No entries yet — be the first to add one.</div>';
+					return;
+				}
+
+				entriesNode.innerHTML = entries.map((entry) => `
+					<article class="entry">
+						<div>
+							<p>${escapeHtml(entry.message)}</p>
+							<small>#${entry.id} · ${formatDate(entry.created_at)}</small>
+						</div>
+						<button type="button" data-id="${entry.id}">Delete</button>
+					</article>
+				`).join('');
+			}
+
+			async function refreshEntries() {
+				const response = await fetch('/api/entries');
+				const payload = await response.json();
+				renderEntries(payload.entries || []);
+			}
+
+			entryForm.addEventListener('submit', async (event) => {
+				event.preventDefault();
+				const message = messageInput.value.trim();
+				if (!message) {
+					setStatus('Please enter a message first.');
+					return;
+				}
+
+				const submitButton = entryForm.querySelector('button[type="submit"]');
+				submitButton.disabled = true;
+					setStatus('Saving...');
+
+				try {
+					const response = await fetch('/api/entries', {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({ message }),
+					});
+
+					const payload = await response.json();
+					if (!response.ok) {
+						throw new Error(payload.error || 'Save failed');
+					}
+
+					messageInput.value = '';
+					setStatus('Message saved.');
+					await refreshEntries();
+				} catch (error) {
+					setStatus(error.message);
+				} finally {
+					submitButton.disabled = false;
+				}
+			});
+
+			entriesNode.addEventListener('click', async (event) => {
+				const button = event.target.closest('button[data-id]');
+				if (!button) {
+					return;
+				}
+
+				const entryId = button.dataset.id;
+				button.disabled = true;
+				try {
+					const response = await fetch(`/api/entries/${entryId}`, { method: 'DELETE' });
+					const payload = await response.json();
+					if (!response.ok) {
+						throw new Error(payload.error || 'Delete failed');
+					}
+					setStatus(`Deleted entry #${payload.deleted}`);
+					await refreshEntries();
+				} catch (error) {
+					setStatus(error.message);
+				} finally {
+					button.disabled = false;
+				}
+			});
+
+			clearButton.addEventListener('click', async () => {
+				if (!confirm('Are you sure you want to clear all entries?')) {
+					return;
+				}
+
+				clearButton.disabled = true;
+				try {
+					const response = await fetch('/api/clear', { method: 'POST' });
+					const payload = await response.json();
+					if (!response.ok) {
+						throw new Error(payload.error || 'Clear failed');
+					}
+					setStatus('All entries cleared.');
+					await refreshEntries();
+				} catch (error) {
+					setStatus(error.message);
+				} finally {
+					clearButton.disabled = false;
+				}
+			});
+
+			refreshEntries().catch(() => setStatus('Unable to load data.'));
+		</script>
+	</body>
+</html>
